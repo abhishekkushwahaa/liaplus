@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LiaPlus Chatbot</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #f0f2f5;
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .main-layout {
+        display: flex;
+        width: 100%;
+        height: 100vh;
+        background: white;
+      }
+
+      .sidebar {
+        width: 280px;
+        background-color: #202123;
+        color: white;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid #3c3c3c;
+      }
+
+      .sidebar-header {
+        padding: 10px;
+        border-bottom: 1px solid #3c3c3c;
+        margin-bottom: 10px;
+        font-weight: 600;
+        font-size: 1.1em;
+        text-align: center;
+      }
+
+      .new-chat-btn {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 10px;
+        background-color: #343541;
+        color: white;
+        border: 1px solid #5a5a5a;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .new-chat-btn:hover {
+        background-color: #444654;
+      }
+
+      .history-list {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding-right: 5px;
+      }
+
+      .chat-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        margin-bottom: 5px;
+        background-color: #343541;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .chat-link.active {
+        background-color: #444654;
+      }
+
+      .chat-link:hover:not(.active) {
+        background-color: #444654;
+      }
+
+      .chat-title {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex-grow: 1;
+        font-size: 0.9em;
+      }
+
+      .chat-actions button {
+        background: none;
+        border: none;
+        color: #ccc;
+        cursor: pointer;
+        margin-left: 5px;
+        padding: 3px;
+        font-size: 0.8em;
+      }
+
+      .chat-actions button:hover {
+        color: white;
+      }
+
+      .chat-container {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      #overall-sentiment {
+        padding: 15px;
+        background-color: #f33363;
+        color: white;
+        text-align: center;
+        font-weight: 600;
+        font-size: 1.1em;
+      }
+
+      .chat-window {
+        flex-grow: 1;
+        padding: 15px;
+        overflow-y: auto;
+        border-bottom: 1px solid #e0e0e0;
+        scroll-behavior: smooth;
+        background: #fff;
+        width: 70%;
+        margin: auto;
+      }
+
+      .message {
+        margin-bottom: 12px;
+        max-width: 80%;
+        padding: 10px 15px;
+        border-radius: 20px;
+        line-height: 1.4;
+        font-size: 0.95em;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+      }
+
+      .user {
+        background-color: #f33363;
+        color: white;
+        margin-left: auto;
+        border-bottom-right-radius: 5px;
+      }
+
+      .bot {
+        background-color: #f7f7f7;
+        color: #333;
+        margin-right: auto;
+        border-bottom-left-radius: 5px;
+      }
+
+      .loading-dots {
+        display: flex;
+        align-items: center;
+        margin-top: 5px;
+      }
+
+      .loading-dot {
+        width: 6px;
+        height: 6px;
+        background-color: #888;
+        border-radius: 50%;
+        margin: 0 2px;
+        animation: dot-flicker 1.4s infinite ease-in-out both;
+      }
+
+      .loading-dot:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+
+      .loading-dot:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+
+      @keyframes dot-flicker {
+        0%,
+        80%,
+        100% {
+          transform: scale(0);
+        }
+
+        40% {
+          transform: scale(1);
+        }
+      }
+
+      .chat-input {
+        padding: 15px;
+        background-color: transparent;
+        border: none;
+        outline: none;
+        display: flex;
+        width: 70%;
+        margin: auto;
+        margin-bottom: 30px;
+      }
+
+      .chat-input input {
+        flex-grow: 1;
+        padding: 10px 15px;
+        border: 2px solid #f33363;
+        border-radius: 25px;
+        margin-right: 10px;
+        font-size: 1em;
+        transition: border-color 0.3s;
+      }
+
+      .chat-input input:focus {
+        border-color: #f33363;
+        outline: none;
+      }
+
+      .chat-input button {
+        background-color: #f33363;
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-size: 1em;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      .chat-input button:hover:not(:disabled) {
+        background-color: #e0436a;
+      }
+
+      .chat-input button:active:not(:disabled) {
+        background-color: #ea5d80;
+      }
+
+      .chat-input button:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+      }
+
+      .controls {
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 15px;
+        background-color: #f0f2f5;
+        border-top: 1px solid #e0e0e0;
+      }
+
+      .controls button {
+        padding: 8px 15px;
+        border-radius: 5px;
+        font-size: 0.9em;
+        transition: background-color 0.3s;
+        border: none;
+        cursor: pointer;
+      }
+
+      .controls button.end-convo {
+        background-color: #f2124a;
+        color: white;
+      }
+
+      .controls button.end-convo:hover {
+        background-color: #e00e42;
+      }
+
+      .controls button.reset-chat {
+        background-color: #ffc107;
+        color: black;
+      }
+
+      .controls button.reset-chat:hover {
+        background-color: #e0a800;
+      }
+
+      .controls button.clear-chat {
+        background-color: #6c757d;
+        color: white;
+      }
+
+      .controls button.clear-chat:hover {
+        background-color: #5a6268;
+      }
+
+      .analysis-tag {
+        font-size: 0.65em;
+        padding: 3px 7px;
+        border-radius: 10px;
+        margin-top: 5px;
+        display: inline-block;
+        font-weight: 600;
+        opacity: 0.8;
+      }
+
+      .Positive {
+        background-color: #d4edda;
+        color: #155724;
+      }
+
+      .Negative {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+
+      .Neutral {
+        background-color: #fff3cd;
+        color: #856404;
+      }
+
+      .Intent {
+        background-color: #d1ecf1;
+        color: #0c5460;
+        margin-left: 5px;
+      }
+
+      #modal-root {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 999;
+      }
+
+      .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+      }
+
+      .modal-box {
+        width: 340px;
+        max-width: 90%;
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 18px 20px 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        animation: modal-pop 0.2s ease-out;
+      }
+
+      @keyframes modal-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.85) translateY(10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .modal-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .modal-body {
+        font-size: 0.9rem;
+        margin-bottom: 12px;
+      }
+
+      .modal-input {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid #d0d0d0;
+        font-size: 0.9rem;
+        margin-top: 6px;
+        outline: none;
+      }
+
+      .modal-input:focus {
+        border-color: #f33363;
+      }
+
+      .modal-actions {
+        margin-top: 14px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .modal-btn {
+        padding: 7px 14px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.85rem;
+      }
+
+      .btn-cancel {
+        background: #e0e0e0;
+      }
+
+      .btn-save {
+        background: #2a9d8f;
+        color: white;
+      }
+
+      .btn-delete {
+        background: #e63946;
+        color: white;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          width: 240px;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .main-layout {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          height: 170px;
+          flex-direction: column;
+        }
+
+        .history-list {
+          flex: 1;
+          overflow-y: auto;
+        }
+
+        .chat-container {
+          height: calc(100vh - 170px);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="main-layout">
+      <nav class="sidebar">
+        <button class="new-chat-btn" onclick="startNewChat()">
+          + New Chat
+        </button>
+        <div class="sidebar-header">Chat History</div>
+        <div class="history-list" id="history-list"></div>
+      </nav>
+
+      <div class="chat-container">
+        <div id="overall-sentiment">LiaPlus Chatbot</div>
+        <div id="chat-window" class="chat-window">
+          <div class="message bot">
+            Hello! I am ready to process your request using advanced intent and
+            sentiment analysis.
+          </div>
+        </div>
+        <div class="chat-input">
+          <input
+            type="text"
+            id="user-input"
+            placeholder="Type your message..."
+            onkeyup="if(event.key === 'Enter') sendMessage()"
+          />
+          <button id="send-button" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-root"></div>
+
+    <script>
+      const chatWindow = document.getElementById("chat-window");
+      const userInput = document.getElementById("user-input");
+      const sendButton = document.getElementById("send-button");
+      const overallSentimentDisplay =
+        document.getElementById("overall-sentiment");
+      const historyList = document.getElementById("history-list");
+      const modalRoot = document.getElementById("modal-root");
+
+      const API_URL = "http://127.0.0.1:5000/chat";
+      const RESET_URL = "http://127.0.0.1:5000/reset";
+
+      let chatSessions = [];
+      let currentChatId = null;
+      let conversationEnded = false;
+
+      let pendingRenameChatId = null;
+      let pendingDeleteChatId = null;
+
+      const initialMessage = {
+        speaker: "Bot",
+        message:
+          "Hello! I am ready to process your request using advanced intent and sentiment analysis.",
+      };
+
+      function loadSessions() {
+        const storedSessions = localStorage.getItem("chatSessions");
+        if (storedSessions) {
+          chatSessions = JSON.parse(storedSessions);
+        }
+        if (chatSessions.length === 0) {
+          startNewChat(false);
+        }
+        const storedId = localStorage.getItem("currentChatId");
+        const activeChat =
+          chatSessions.find((s) => s.id === storedId) || chatSessions[0];
+        loadChat(activeChat.id);
+        renderHistoryList();
+      }
+
+      function saveSessions() {
+        localStorage.setItem("chatSessions", JSON.stringify(chatSessions));
+        localStorage.setItem("currentChatId", currentChatId);
+      }
+
+      function startNewChat(doReset = true) {
+        const newId = Date.now().toString();
+        const newSession = {
+          id: newId,
+          title: "New Chat",
+          history: [initialMessage],
+          sentiment_output: "LiaPlus Chatbot",
+          is_ended: false,
+        };
+        chatSessions.unshift(newSession);
+        loadChat(newId);
+        if (doReset) {
+          resetChatState();
+        }
+        renderHistoryList();
+      }
+
+      function loadChat(id) {
+        const session = chatSessions.find((s) => s.id === id);
+        if (!session) return;
+        currentChatId = id;
+        conversationEnded = session.is_ended;
+        overallSentimentDisplay.innerHTML = session.sentiment_output;
+        overallSentimentDisplay.style.backgroundColor = session.is_ended
+          ? "#28a745"
+          : "#f33363";
+        setInputState(conversationEnded);
+        chatWindow.innerHTML = "";
+        session.history.forEach((item) => {
+          appendMessage(
+            item.speaker,
+            item.message,
+            item.sentiment,
+            item.intent
+          );
+        });
+        renderHistoryList();
+        saveSessions();
+      }
+
+      function updateCurrentChatHistory(
+        history,
+        sentimentOutput,
+        isEnded = false
+      ) {
+        const session = chatSessions.find((s) => s.id === currentChatId);
+        if (session) {
+          session.history = history;
+          session.sentiment_output = sentimentOutput;
+          session.is_ended = isEnded;
+          if (session.title === "New Chat" && history.length > 1) {
+            const firstUserMsg = history.find(
+              (item) => item.speaker === "User"
+            );
+            if (firstUserMsg) {
+              session.title = firstUserMsg.message.substring(0, 30) + "...";
+            }
+          }
+          saveSessions();
+          renderHistoryList();
+        }
+      }
+
+      function renderHistoryList() {
+        historyList.innerHTML = "";
+        chatSessions.forEach((session) => {
+          const link = document.createElement("div");
+          link.className = `chat-link ${
+            session.id === currentChatId ? "active" : ""
+          }`;
+          link.innerHTML = `
+            <span class="chat-title" onclick="loadChat('${session.id}')">${session.title}</span>
+            <span class="chat-actions">
+            <button title="Analysis" onclick="openAnalysis('${session.id}', event)">
+              <i class="fas fa-chart-line"></i>
+            </button>
+            <button title="Rename" onclick="renameChat('${session.id}')">
+              <i class="fas fa-pen"></i>
+            </button>
+            <button title="Delete" onclick="deleteChat('${session.id}', event)">
+             <i class="fas fa-trash"></i>
+            </button>
+            </span>`;
+          historyList.appendChild(link);
+        });
+      }
+
+      function clearChat() {
+        chatWindow.innerHTML = "";
+      }
+
+      function setInputState(disabled) {
+        userInput.disabled = disabled;
+        sendButton.disabled = disabled;
+      }
+
+      function createLoadingMessage() {
+        const msgDiv = document.createElement("div");
+        msgDiv.className = "message bot loading-message";
+        msgDiv.id = "loading-message";
+        msgDiv.innerHTML = `
+          <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+          </div>`;
+        chatWindow.appendChild(msgDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        return msgDiv;
+      }
+
+      function appendMessage(
+        speaker,
+        message,
+        sentiment = null,
+        intent = null
+      ) {
+        const sentimentEmojis = {
+          Positive: "😊",
+          Negative: "😞",
+          Neutral: "😐",
+        };
+
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `message ${speaker.toLowerCase()}`;
+        let content = `<p style="margin: 0;">${message}</p>`;
+
+        if (speaker === "User") {
+          if (sentiment) {
+            content += `<span class="analysis-tag ${sentiment}">${
+              sentimentEmojis[sentiment] || ""
+            } ${sentiment}</span>`;
+          }
+          // if (intent) {
+          //   content += `<span class="analysis-tag Intent">Intent: ${intent.replace(
+          //     "_",
+          //     " "
+          //   )}</span>`;
+          // }
+        }
+        msgDiv.innerHTML = content;
+        chatWindow.appendChild(msgDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+      }
+
+      async function simulateBotTyping(history) {
+        chatWindow.innerHTML = "";
+        const lastBotMessage = history[history.length - 1];
+        const historyToRedraw = history.slice(0, history.length - 1);
+
+        historyToRedraw.forEach((item) => {
+          const itemIntent = item.speaker === "User" ? item.intent : null;
+          appendMessage(item.speaker, item.message, item.sentiment, itemIntent);
+        });
+
+        const typingMessage = document.createElement("div");
+        typingMessage.className = "message bot typing";
+        typingMessage.textContent = "Bot is typing...";
+        chatWindow.appendChild(typingMessage);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        await new Promise((resolve) =>
+          setTimeout(resolve, 100 + lastBotMessage.message.length * 5)
+        );
+        typingMessage.remove();
+
+        appendMessage("Bot", lastBotMessage.message);
+      }
+
+      async function sendMessage() {
+        if (conversationEnded || userInput.disabled) return;
+
+        const message = userInput.value.trim();
+        if (message === "") return;
+
+        appendMessage("User", message);
+        userInput.value = "";
+        setInputState(true);
+
+        const loadingMessage = createLoadingMessage();
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: message, final_call: false }),
+          });
+          loadingMessage.remove();
+          if (!response.ok) throw new Error("API request failed");
+          const data = await response.json();
+
+          updateCurrentChatHistory(data.full_history, "LiaPlus Chatbot");
+
+          await simulateBotTyping(data.full_history);
+        } catch (error) {
+          console.error("Error:", error);
+          if (loadingMessage) loadingMessage.remove();
+          appendMessage(
+            "Bot",
+            "Sorry, the connection failed. Check if the server is running."
+          );
+          updateCurrentChatHistory(
+            chatSessions.find((s) => s.id === currentChatId).history,
+            "Error: Connection Failed"
+          );
+        } finally {
+          setInputState(false);
+          userInput.focus();
+        }
+      }
+
+      async function endConversation() {
+        if (conversationEnded || userInput.disabled) return;
+
+        setInputState(true);
+        const loadingMessage = createLoadingMessage();
+        const finalMessage = "Please summarize our chat.";
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: finalMessage, final_call: true }),
+          });
+
+          loadingMessage.remove();
+          if (!response.ok) throw new Error("API request failed");
+          const data = await response.json();
+
+          const isNegative =
+            data.overall_sentiment.toLowerCase() === "negative";
+          const finalSentimentText = `Overall Conversation Sentiment : <b>${data.overall_sentiment}</b>`;
+          overallSentimentDisplay.style.backgroundColor = isNegative
+            ? "#dc3545"
+            : "#28a745";
+          overallSentimentDisplay.style.color = "white";
+          overallSentimentDisplay.innerHTML = finalSentimentText;
+
+          updateCurrentChatHistory(data.full_history, finalSentimentText, true);
+          redrawChatWindow(data.full_history);
+        } catch (error) {
+          console.error("Error:", error);
+          if (loadingMessage) loadingMessage.remove();
+          overallSentimentDisplay.innerHTML =
+            "Error calculating final sentiment.";
+        } finally {
+          setInputState(true);
+        }
+      }
+
+      function redrawChatWindow(history) {
+        chatWindow.innerHTML = "";
+        history.forEach((item) => {
+          const itemIntent = item.speaker === "User" ? item.intent : null;
+          appendMessage(item.speaker, item.message, item.sentiment, itemIntent);
+        });
+      }
+
+      async function resetChatState() {
+        try {
+          await fetch(RESET_URL, { method: "POST" });
+        } catch (error) {
+          console.error("Backend reset failed:", error);
+        }
+      }
+
+      async function resetChat() {
+        if (userInput.disabled && !conversationEnded) return;
+        await resetChatState();
+
+        const session = chatSessions.find((s) => s.id === currentChatId);
+        if (session) {
+          session.history = [initialMessage];
+          session.sentiment_output = "LiaPlus Chatbot";
+          session.is_ended = false;
+          loadChat(currentChatId);
+        }
+      }
+
+      function openRenameModal(chatId) {
+        pendingRenameChatId = chatId;
+        const session = chatSessions.find((s) => s.id === chatId);
+        const currentTitle = session ? session.title : "";
+
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" onclick="closeModal(event)">
+            <div class="modal-box" onclick="event.stopPropagation()">
+              <div class="modal-title">Rename Chat</div>
+              <div class="modal-body">
+                <span style="font-size:0.85rem;">Enter a new title for this chat.</span>
+                <input id="modal-rename-input" class="modal-input" value="${currentTitle.replace(
+                  /"/g,
+                  "&quot;"
+                )}" />
+              </div>
+              <div class="modal-actions">
+                <button class="modal-btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn btn-save" onclick="confirmRenameChat()">Save</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      async function openAnalysis(chatId, event) {
+        event.stopPropagation();
+
+        const session = chatSessions.find((s) => s.id === chatId);
+        if (!session) return;
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: "Generate analysis",
+              final_call: true,
+              history: session.history,
+            }),
+          });
+
+          const data = await response.json();
+
+          const summary = data.summary || "No summary provided by backend.";
+          const intent = data.intent_counts || "No intent data.";
+          const trend = data.sentiment_trend || "No sentiment trend.";
+
+          modalRoot.innerHTML = `
+      <div class="modal-backdrop" onclick="closeModal(event)">
+        <div class="modal-box" onclick="event.stopPropagation()">
+          <div class="modal-title">Full Analysis</div>
+          <div class="modal-body" style="max-height:300px; overflow-y:auto;">
+            <b>Final Sentiment:</b> ${
+              data.overall_sentiment || "Not available"
+            }<br><br>
+            <b>Summary:</b><br>${summary}<br><br>
+            <b>Intent Distribution:</b><br>${JSON.stringify(intent)}<br><br>
+            <b>Sentiment Trend:</b><br>${JSON.stringify(trend)}
+          </div>
+          <div class="modal-actions">
+            <button class="modal-btn btn-cancel" onclick="closeModal()">Close</button>
+          </div>
+        </div>
+      </div>`;
+        } catch (err) {
+          alert("Analysis failed. Server issue.");
+        }
+      }
+
+      function confirmRenameChat() {
+        const input = document.getElementById("modal-rename-input");
+        if (!input) return;
+        const newTitle = input.value.trim();
+        if (newTitle !== "" && pendingRenameChatId) {
+          const session = chatSessions.find(
+            (s) => s.id === pendingRenameChatId
+          );
+          if (session) {
+            session.title = newTitle;
+            saveSessions();
+            renderHistoryList();
+          }
+        }
+        closeModal();
+      }
+
+      function deleteChat(id, event) {
+        event.stopPropagation();
+        pendingDeleteChatId = id;
+
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" onclick="closeModal(event)">
+            <div class="modal-box" onclick="event.stopPropagation()">
+              <div class="modal-title">Delete Chat?</div>
+              <div class="modal-body">
+                This action cannot be undone. Do you really want to delete this chat?
+              </div>
+              <div class="modal-actions">
+                <button class="modal-btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn btn-delete" onclick="confirmDeleteChat()">Delete</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function confirmDeleteChat() {
+        if (!pendingDeleteChatId) {
+          closeModal();
+          return;
+        }
+
+        const id = pendingDeleteChatId;
+        chatSessions = chatSessions.filter((s) => s.id !== id);
+
+        if (id === currentChatId) {
+          if (chatSessions.length > 0) {
+            loadChat(chatSessions[0].id);
+            resetChatState();
+          } else {
+            startNewChat(true);
+          }
+        } else {
+          saveSessions();
+          renderHistoryList();
+        }
+
+        closeModal();
+      }
+
+      function renameChat(id) {
+        openRenameModal(id);
+      }
+
+      function closeModal(e) {
+        modalRoot.innerHTML = "";
+        pendingRenameChatId = null;
+        pendingDeleteChatId = null;
+      }
+
+      window.onload = loadSessions;
+    </script>
+  </body>
+</html>
