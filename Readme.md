@@ -1,4 +1,4 @@
-# **LiaPlus Sentiment Analyzer**
+# **LiaPlus**
 
 LiaPlus is a modern chatbot that understands **sentiment**, **intent**, and **conversation flow** just like a human support agent.
 It analyzes your messages, reacts to emotions, and even gives a detailed analysis of the entire chat.
